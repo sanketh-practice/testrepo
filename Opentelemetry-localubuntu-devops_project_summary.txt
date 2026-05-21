@@ -1,0 +1,97 @@
+
+PROJECT: OpenTelemetry Microservices Demo (Docker Compose)
+
+==============================
+1. PROJECT SUMMARY
+==============================
+Deployed a microservices-based e-commerce application locally using Docker Compose.
+Architecture included multiple backend services, a frontend UI, and a frontend-proxy (Nginx)
+acting as the entry point. Also integrated observability tools like Grafana and Jaeger.
+
+==============================
+2. ISSUES FACED & FIXES
+==============================
+
+Issue 1: Port Conflict (8080)
+- Problem: Jenkins already running on port 8080
+- Fix: Stopped Jenkins using 'sudo systemctl stop jenkins'
+- Learning: Always verify port usage before running apps
+
+Issue 2: Containers not running
+- Problem: Services were in 'Created' state, not running
+- Fix: Used 'docker-compose up' and checked logs
+- Learning: Created != Running
+
+Issue 3: Random ports (327xx confusion)
+- Problem: App not available on expected port
+- Fix: Used 'docker ps' to find mapped ports
+- Learning: Host port != container port
+
+Issue 4: Images not loading (Main Issue)
+- Problem: UI loaded but images were missing (404 errors)
+- Investigation:
+  - Checked image-provider → working (403 confirmed)
+  - Used browser DevTools → saw requests going to frontend directly
+- Root Cause:
+  - Accessing frontend directly instead of frontend-proxy
+- Fix:
+  - Used correct entry point: http://localhost:8080 (frontend-proxy)
+
+==============================
+3. KEY LEARNINGS
+==============================
+- Frontend is not always the entry point in microservices
+- Proxy/gateway handles routing
+- Correct request flow:
+  Browser → frontend-proxy → backend/image-provider
+- Docker networking uses service names, not localhost
+- Debugging requires:
+  docker ps, docker-compose ps, logs, browser DevTools
+
+==============================
+4. INTERVIEW QUESTIONS & ANSWERS
+==============================
+
+Q1: Tell me about a challenge you faced.
+A:
+While deploying a microservices application using Docker Compose, the UI loaded but images were missing.
+Using browser DevTools, I found image requests were going to the frontend instead of the image-provider.
+The issue was that I accessed the frontend directly instead of the frontend-proxy (Nginx), which handles routing.
+After switching to the proxy entry point, the issue was resolved.
+
+Q2: How did you debug the issue?
+A:
+I used:
+- docker ps (to check running containers)
+- docker-compose ps -a (to check container states)
+- docker-compose logs (to view errors)
+- Browser DevTools (Network tab) to inspect failed requests
+
+Q3: What is the role of frontend-proxy?
+A:
+Frontend-proxy acts as a gateway (Nginx).
+It routes requests:
+- /images → image-provider
+- /api → backend services
+
+Q4: Difference between container port and host port?
+A:
+Container port is internal to the container.
+Host port is exposed to the system.
+Example: 32790:8080 → 32790 is host, 8080 is container.
+
+Q5: Why is Docker networking important?
+A:
+Services communicate using service names (e.g., http://image-provider:8081),
+not localhost. This enables internal communication in microservices.
+
+Q6: What did you learn from this project?
+A:
+- Importance of correct entry point
+- Service-to-service communication
+- Debugging real microservices issues
+- Understanding Docker Compose behavior
+
+==============================
+END OF DOCUMENT
+==============================
